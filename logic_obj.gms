@@ -23,30 +23,12 @@ Solve Costo using MINLP maximizing CT;
 * Exportar resultados a GDX para visualizaciones
 execute_unload 'results.gdx' F.l, W.l, CostT.l, Cost_Pro.l, Cost_DF.l, Cost_Transp.l, Cost_EE.l, Gan.l, CT.l, ConcPb.l, Conc_Zn.l, y.l, b.l;
 
-* Parámetros para análisis de sensibilidad
-Parameter Quiero_analisis "Activar análisis de sensibilidad (1=si, 0=no)" /1/;
-Parameter Max_iter "Número máximo de iteraciones para sensibilidad" /5/;
-Parameter Paso_sens "Incremento por iteración en DeltaG" /0.00257/;
+* Exportar resultados a Excel
+execute 'gdx2xls results.gdx results.xlsx';
 
 * Set para iteraciones
-set i /1*100/;
 set i_C0 /1*10000/;
 set i_top5 /1*5/;
-
-* Parámetros para reportes
-parameter report(*,*);
-parameter report1(*,*,*);
-parameter report2(*,*,*);
-parameter report3(*,*,*);
-parameter report4(*,*,*,*);
-
-
-* Subsets para componentes disueltos
-set cdis(c) /Zn_s, Pb_s/;
-set cdis2(c) /Zn_s, Pb_s, Zn_ac, Pb_ac/;
-
-* Inicializar report3 con DeltaG original
-report3(cdis2,cdis,'Disol ef.') = DeltaG(cdis2,cdis,'Disac');
 
 * Parámetros para análisis C0 y top5
 parameter report_C0(*,*);
@@ -54,33 +36,6 @@ parameter Sel_C0(*,*);
 parameter report_top5(*,*);
 parameter report1_top5(*,*,*);
 
-* Loop de análisis de sensibilidad (solo si activado)
-if (Quiero_analisis = 1,
-    loop(i$(ord(i) <= Max_iter),
-* Modificar DeltaG para esta iteración
-        DeltaG(cdis2,cdis,'Disac') = report3(cdis2,cdis,'Disol ef.') * (1 + Paso_sens * ord(i));
-
-* Resolver el modelo
-        Solve Costo using MINLP maximizing CT;
-
-* Recopilar resultados
-        report1(i,kpro,'Costo por proceso') = Cost_Pro.l(kpro);
-        report1(i,kFD,'Costo DF') = Cost_DF.l(kFD);
-        report1(i,kFD,'Costo Trans') = Cost_Transp.l(kFD);
-        report1(i,kele,'Costo EE') = Cost_EE.l(kele);
-        report(i,'Ef. Disol') = DeltaG('Zn_s','Zn_s','Disac');
-        report(i,'Costo por tonelada a tratar') = CT.l;
-        report(i,'Gan') = Gan.l;
-        report2(i,k,'Eleccion') = y.l(k);
-        report4(i,cdis2,cdis,'Disol ef.') = DeltaG(cdis2,cdis,'Disac');
-    );
-);
-
-* Mostrar reportes si se activó el análisis
-if (Quiero_analisis = 1,
-    display report, report1, report2, report4;
-    execute_unload 'sensitivity_results.gdx' report, report1, report2, report4;
-);
 parameter Epsilon_backup;
 * Análisis de sensibilidad con C0 aleatorias (si activado)
 if (quiero_analisis_C0 = 1,
@@ -101,6 +56,7 @@ if (quiero_analisis_C0 = 1,
     Epsilon = Epsilon_backup;
     display report_C0;
     execute_unload 'c0_results.gdx' report_C0, Sel_C0;
+    execute 'gdx2xls c0_results.gdx c0_results.xlsx';
 );
 
 * Análisis de top 5 alternativas (si activado)
@@ -120,5 +76,6 @@ if (quiero_analisis_top5 = 1,
     );
     display report_top5, report1_top5;
     execute_unload 'top5_results.gdx' report_top5, report1_top5;
+    execute 'gdx2xls top5_results.gdx top5_results.xlsx';
 );
 parameter Epsilon_backup;
