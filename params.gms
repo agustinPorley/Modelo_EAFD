@@ -82,3 +82,21 @@ M_tr = Cost_Volqueta * F0 / Cap_vol;
 M_pro = M1 * CostR('NaOH');
 M_elec = F0 * CostEE * 1000 * 96500 * Vol_EE('eledep1');
 M = M_DF + M_tr + M_pro + M_elec;
+
+* Parámetros para análisis de sensibilidad
+Parameter quiero_analisis_DeltaG "Activar análisis de sensibilidad con DeltaG (1=si, 0=no)" /0/;
+Parameter Max_iter_DeltaG "Número máximo de iteraciones para DeltaG" /5/;
+Parameter Paso_sens_DeltaG "Incremento por iteración en DeltaG" /0.00257/;
+
+Parameter quiero_analisis_C0 "Activar análisis de sensibilidad con C0 aleatorias (1=si, 0=no)" /0/;
+Parameter Max_iter_C0 "Número máximo de iteraciones para C0" /100/;
+
+Parameter quiero_analisis_top5 "Activar análisis de top 5 alternativas (1=si, 0=no)" /1/;
+Parameter Max_iter_top5 "Número máximo de iteraciones para top5" /5/;
+
+* Tabla para C0_mean (para análisis C0)
+Table C0_mean(c,*) "Valores medios y desviación estándar"
+                  mean      std_dev
+   Zn_s           0.3472      0.0703  
+   Pb_s           0.0241      0.009  
+   Fe_s           0.2042      0.0425;
