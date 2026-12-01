@@ -14,7 +14,3 @@ Archivos creados:
 Ejecucion:
 - Ejecutar en PowerShell: gams main.gms
 
-Notas:
-- He corregido la ortografía de la instrucción SOLVE (maximizing).
-- Si VS Code muestra error del terminal por ruta a "gams", revise que GAMS esté instalado y en PATH.
-- Se incluyó un ajuste de terminal recomendado en ".vscode/settings.json" si desea que VS Code use PowerShell.
